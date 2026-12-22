@@ -93,22 +93,68 @@ form { display: grid; gap: 14px; }
 .timeline li.pending::before { background: #fff; }
 .timeline .days { color: var(--navy); font-weight: 600; }
 
-/* Phone */
-@media (max-width: 760px) {
-  .login-wrap { grid-template-columns: 1fr; }
-  .login-brand { padding: 40px 24px; border-right: 0; border-bottom: 6px solid var(--gold); }
-  .login-card { margin: 24px 0; }
-  .cards { grid-template-columns: 1fr; }
-  .rd-topbar { padding: 0 14px; gap: 8px; }
-  .rd-tabs { order: 3; width: 100%; flex-basis: 100%; overflow-x: auto; }
-  .rd-content { padding: 14px; }
-  .table thead { display: none; }
-  .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
-  .table tr { border-top: 1px solid var(--line); padding: 8px 0; }
-  .table td { border: 0; padding: 4px 12px; display: flex; gap: 10px; justify-content: space-between; text-align: right; }
-  .table td::before { content: attr(data-label); font-weight: 600; color: var(--navy); text-align: left; }
-  .table td.actions { justify-content: flex-start; }
-  .table td.actions::before { content: none; }
+/* Keep form controls inside the dialog, including native date pickers. */
+body:has(.backdrop) { overflow: hidden; }
+.backdrop { grid-template-columns: minmax(0, 1fr); }
+.modal { max-height: 90dvh; border-radius: 12px; overscroll-behavior: contain; }
+.modal-head { gap: 8px; }
+.modal, .table, .rd-who, .alert { overflow-wrap: anywhere; }
+form, label, input, select { min-width: 0; }
+input, select { font-size: 16px; min-height: 46px; }
+.modal input, .modal select { border-radius: 6px; }
+.table .badge { white-space: nowrap; }
+
+@media (max-width: 960px), (pointer: coarse) {
+  .btn, .rd-tabs button { min-height: 44px; }
+  .btn.small { font-size: .9rem; }
+}
+
+@media (max-width: 960px) {
+  .rd-content { padding: 16px; }
+  .rd-topbar { padding: 0 16px; justify-content: space-between; gap: 0 12px; }
+  .rd-who { flex: 1; min-width: 0; justify-content: flex-end; gap: 10px; font-size: .875rem; }
+  .rd-who .btn { flex: none; padding: 7px 10px; }
+  .rd-tabs { order: 3; flex-basis: 100%; justify-content: center; }
+  .rd-tabs button { flex: 1; padding: 10px 2px; margin: 0; font-size: .9rem; }
+  .rd-tabs button.active { background: var(--navy-2); border-radius: 6px 6px 0 0; }
+  .cards { gap: 8px; margin-bottom: 14px; }
+  .card { padding: 10px; border-left: 1px solid var(--line); border-top: 3px solid var(--gold); border-radius: 6px; align-content: space-between; }
+  .card span { font-size: .82rem; line-height: 1.25; }
+  .card strong { font-size: 1.6rem; line-height: 1.25; }
+
+  /* Each row becomes a labeled record. Keep column headings for screen readers. */
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table { display: block; background: transparent; border: 0; }
+  .table tbody { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+  .table tr { display: flex; flex-direction: column; padding: 12px 14px; background: white; border: 1px solid var(--line); border-radius: 9px; }
+  .table td { border: 0; padding: 4px 0; font-size: .925rem; }
+  .table td[data-label]:not(.actions) { display: grid; grid-template-columns: 36% minmax(0, 1fr); gap: 8px; justify-items: end; text-align: right; }
+  .table td[data-label]:not(.actions)::before { content: attr(data-label); font-size: .84rem; color: var(--muted); justify-self: start; text-align: left; }
+  .table td:first-child strong { color: var(--navy); }
+  .table td.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: auto; border-top: 1px solid var(--line); padding: 12px 0 0; gap: 8px; }
+  .table td.actions > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .table td:has(+ .actions) { padding-bottom: 12px; }
+}
+
+@media (max-width: 700px) {
+  .login-wrap { min-height: 100svh; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .login-brand { padding: 26px 6%; border-right: 0; border-bottom: 4px solid var(--gold); gap: 6px; }
+  .login-brand p { font-size: .95rem; }
+  .login-card { margin: 24px 0; align-self: start; padding: 20px; border-radius: 10px; }
+  .rd-content { padding: 12px 12px calc(16px + env(safe-area-inset-bottom)); }
+  .rd-topbar { padding: 0 12px; }
+  .rd-brand { font-size: 1.25rem; }
+  .rd-who span { font-size: .8rem; line-height: 1.3; }
+  .rd-who small { font-size: .75rem; }
+  .rd-tabs button { font-size: .84rem; }
+  .toolbar { gap: 8px; }
+  .toolbar input { flex-basis: 100%; min-width: 0; }
+  .toolbar select, .toolbar .btn { flex: 1 1 auto; }
+  .toolbar .btn { padding-inline: 10px; font-size: .9rem; }
+  .backdrop { padding: 10px; }
+  .modal { padding: 16px; max-height: calc(100dvh - 20px); }
+  .modal-head .btn { padding-inline: 8px; }
+  .pager { gap: 8px; font-size: .875rem; flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 

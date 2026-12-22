@@ -1,0 +1,10 @@
+.git
+.github
+.env*
+api/.htaccess
+api/config.local*.php
+api/test-db.php
+*.sql
+*.md
+frontend/node_modules
+node_modules

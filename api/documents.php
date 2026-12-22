@@ -55,7 +55,7 @@ db()->beginTransaction();
 $stmt = db()->prepare("INSERT INTO documents (tracking_number, title, sender, received_date, current_office_id, status)
     VALUES (?, ?, ?, ?, ?, 'received')");
 $stmt->execute([$tracking, $title, $sender, $date, $user['office_id']]);
-$newId = (int)db()->lastInsertId();
+$newId = (int)db()->lastInsertId(getenv('VERCEL') ? 'documents_id_seq' : null);
 $stmt = db()->prepare('INSERT INTO routing_logs (document_id, to_office_id, received_at) VALUES (?, ?, ?)');
 $stmt->execute([$newId, $user['office_id'], date('Y-m-d H:i:s')]);
 db()->commit();

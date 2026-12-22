@@ -10,6 +10,17 @@
 declare(strict_types=1);
 
 function load_config(): array {
+    if (getenv('VERCEL')) {
+        $url = parse_url(getenv('DATABASE_URL_UNPOOLED') ?: '');
+        if (empty($url['host']) || empty($url['user']) || empty($url['path']) || empty($url['pass'])) {
+            json_out(['error' => 'The hosted database is not configured.'], 503);
+        }
+        return [
+            'db_host' => $url['host'], 'db_port' => $url['port'] ?? 5432,
+            'db_name' => rawurldecode(ltrim($url['path'], '/')),
+            'db_user' => rawurldecode($url['user']), 'db_pass' => rawurldecode($url['pass'])
+        ];
+    }
     $server = __DIR__ . '/../../config.php';
     if (is_file($server)) return require $server;
     $local = __DIR__ . '/config.local.php';
@@ -22,11 +33,16 @@ function db(): PDO {
     if ($pdo) return $pdo;
     $c = load_config();
     $port = (int)($c['db_port'] ?? 3306);
-    $pdo = new PDO(
-        "mysql:host={$c['db_host']};port=$port;dbname={$c['db_name']};charset=utf8mb4",
-        $c['db_user'], $c['db_pass'],
-        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::MYSQL_ATTR_FOUND_ROWS => true]
-    );
+    $options = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC];
+    if (getenv('VERCEL')) {
+        // The PHP runtime's libpq needs the Neon endpoint explicitly for routing.
+        $endpoint = explode('.', $c['db_host'])[0];
+        $dsn = "pgsql:host={$c['db_host']};port=$port;dbname={$c['db_name']};sslmode=require;connect_timeout=8;options=endpoint=$endpoint";
+    } else {
+        $dsn = "mysql:host={$c['db_host']};port=$port;dbname={$c['db_name']};charset=utf8mb4";
+        $options[PDO::MYSQL_ATTR_FOUND_ROWS] = true;
+    }
+    $pdo = new PDO($dsn, $c['db_user'], $c['db_pass'], $options);
     return $pdo;
 }
 

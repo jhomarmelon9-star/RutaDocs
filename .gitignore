@@ -6,6 +6,7 @@ frontend/node_modules/
 api/config.local.php
 .env
 .env.*
+.vercel/
 
 # OS / editor
 .DS_Store
@@ -15,3 +16,6 @@ Thumbs.db
 
 # IMPORTANT: frontend/dist is NOT ignored on purpose.
 # The server publishes your BUILT app, so run "npm run build" and commit frontend/dist.
+
+.vercel
+.env*

@@ -18,6 +18,5 @@ if (!$user || !password_verify($password, $user['password_hash'])) {
 }
 
 unset($user['password_hash']);
-session_regenerate_id(true);
-$_SESSION['user'] = $user;
+update_login($user);
 json_out(['user' => $user]);

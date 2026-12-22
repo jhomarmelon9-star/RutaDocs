@@ -185,7 +185,7 @@ function Documents({ user, notify }) {
       </div>
 
       <div className="toolbar">
-        <input type="search" placeholder="Search tracking number, title, sender or office" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search documents" />
+        <input type="search" placeholder="Search documents or offices" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search by tracking number, title, sender or office" />
         <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by status">
           <option value="all">All statuses</option>
           <option value="in_transit">In transit</option>
@@ -447,7 +447,7 @@ export default function App() {
         <div className="rd-brand">RutaDocs</div>
         <nav className="rd-tabs">
           {tabs.map(([k, label]) => (
-            <button key={k} className={tab === k ? "active" : ""} onClick={() => setTab(k)}>{label}</button>
+            <button key={k} className={tab === k ? "active" : ""} aria-current={tab === k ? "page" : undefined} onClick={() => setTab(k)}>{label}</button>
           ))}
         </nav>
         <div className="rd-who">

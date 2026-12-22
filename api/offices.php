@@ -35,7 +35,7 @@ try {
     if ($method === 'POST') {
         $stmt = db()->prepare('INSERT INTO offices (office_name, location, contact_number) VALUES (?, ?, ?)');
         $stmt->execute([$name, $location, $contact]);
-        json_out(['id' => (int)db()->lastInsertId()], 201);
+        json_out(['id' => (int)db()->lastInsertId(getenv('VERCEL') ? 'offices_id_seq' : null)], 201);
     }
 
     $stmt = db()->prepare('UPDATE offices SET office_name = ?, location = ?, contact_number = ? WHERE id = ?');
@@ -43,7 +43,7 @@ try {
     if (!$stmt->rowCount()) json_out(['error' => 'Office not found.'], 404);
     json_out(['ok' => true]);
 } catch (PDOException $e) {
-    if ($e->getCode() !== '23000') throw $e;
+    if (substr((string)$e->getCode(), 0, 2) !== '23') throw $e;
     $msg = $method === 'DELETE' ? 'This office is in use and cannot be deleted.' : 'That office name already exists.';
     json_out(['error' => $msg], 409);
 }

@@ -4,6 +4,5 @@ require __DIR__ . '/auth.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') json_out(['error' => 'POST method required.'], 405);
 
-$_SESSION = [];
-session_destroy();
+update_login(null);
 json_out(['ok' => true]);

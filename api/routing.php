@@ -133,7 +133,7 @@ if ($method === 'DELETE' || $method === 'PUT' || ($method === 'POST' && ($in['ac
             $stmt = db()->prepare('INSERT INTO routing_logs (document_id, from_office_id, to_office_id, forwarded_at, received_at)
                 VALUES (?, ?, ?, ?, ?)');
             $stmt->execute([$docId, $from, $to, $forwarded, $received]);
-            finish_route($docId, ['id' => (int)db()->lastInsertId()], 201);
+            finish_route($docId, ['id' => (int)db()->lastInsertId(getenv('VERCEL') ? 'routing_logs_id_seq' : null)], 201);
         }
 
         $stmt = db()->prepare('UPDATE routing_logs SET document_id = ?, from_office_id = ?, to_office_id = ?,
@@ -142,7 +142,7 @@ if ($method === 'DELETE' || $method === 'PUT' || ($method === 'POST' && ($in['ac
         if (!$stmt->rowCount()) fail('Routing log not found.', 404);
         finish_route($docId, ['ok' => true]);
     } catch (PDOException $e) {
-        if ($e->getCode() !== '23000') throw $e;
+        if (substr((string)$e->getCode(), 0, 2) !== '23') throw $e;
         fail('Choose a valid document and office.', 409);
     }
 }

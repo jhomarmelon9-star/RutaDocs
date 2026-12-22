@@ -16,8 +16,8 @@ try {
     $stmt = db()->prepare("INSERT INTO users (full_name, username, password_hash, office_id, role)
         VALUES (?, ?, ?, ?, 'office_staff')");
     $stmt->execute([$name, $username, password_hash($password, PASSWORD_DEFAULT), $office]);
-    json_out(['success' => true, 'user_id' => (int)db()->lastInsertId()], 201);
+    json_out(['success' => true, 'user_id' => (int)db()->lastInsertId(getenv('VERCEL') ? 'users_id_seq' : null)], 201);
 } catch (PDOException $e) {
-    if ($e->getCode() !== '23000') throw $e;
+    if (substr((string)$e->getCode(), 0, 2) !== '23') throw $e;
     json_out(['error' => 'Username already exists or office is invalid.'], 409);
 }
