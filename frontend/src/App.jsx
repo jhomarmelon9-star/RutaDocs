@@ -17,7 +17,7 @@ const fmt = (s) =>
   s ? new Date(s.replace(" ", "T")).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" }) : "—";
 const toInput = (s) => (s ? s.replace(" ", "T").slice(0, 19) : "");
 const STATUS = { in_transit: "In transit", received: "Received" };
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 20;
 
 function Modal({ title, onClose, children }) {
   return (
@@ -222,7 +222,7 @@ function Documents({ user, notify }) {
         </tbody>
       </table>
 
-      {filtered.length > 20 && (
+      {pages > 1 && (
         <div className="pager">
           <button className="btn small" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
           <span>Page {page} of {pages}</span>

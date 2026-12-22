@@ -6,7 +6,9 @@ $method = $_SERVER['REQUEST_METHOD'];
 $user = require_login($method === 'GET' ? null : 'records_officer');
 
 if ($method === 'GET') {
-    $rows = db()->query('SELECT id, office_name, location, contact_number FROM offices ORDER BY office_name')->fetchAll();
+    // Staff need only the destination list for forwarding.
+    $fields = $user['role'] === 'records_officer' ? 'id, office_name, location, contact_number' : 'id, office_name';
+    $rows = db()->query("SELECT $fields FROM offices ORDER BY office_name")->fetchAll();
     json_out(['offices' => $rows]);
 }
 
